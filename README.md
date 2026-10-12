@@ -1,71 +1,95 @@
-# Pelatihan Data Analyst: LD-FOA Modul Operasional
+# Pelatihan Data Analyst
 
-**Logistics Delivery & Fulfillment Optimization Analytics (LD-FOA)**
-Database operasional gudang dan pemenuhan pesanan untuk latihan analisis data, pemodelan basis data, dan pembuatan ERD.
+Kumpulan tugas dan studi kasus pelatihan data analyst: pemodelan basis data, pembuatan ERD, dan analisis SQL.
 
 ![MariaDB](https://img.shields.io/badge/MariaDB-10.4-003545?logo=mariadb&logoColor=white)
 ![XAMPP](https://img.shields.io/badge/XAMPP-8.2-FB7A24?logo=xampp&logoColor=white)
 ![DBeaver](https://img.shields.io/badge/DBeaver-ERD-382923?logo=dbeaver&logoColor=white)
+![draw.io](https://img.shields.io/badge/draw.io-ERD-F08705?logo=diagramsdotnet&logoColor=white)
 
 ---
 
 ## Daftar Isi
 
-1. [Tentang Proyek](#tentang-proyek)
+1. [Daftar Proyek](#daftar-proyek)
 2. [Struktur Repositori](#struktur-repositori)
-3. [Gambaran Database](#gambaran-database)
-4. [Diagram ERD](#diagram-erd)
-5. [Cara Instalasi](#cara-instalasi)
-6. [Verifikasi Setelah Import](#verifikasi-setelah-import)
-7. [View dan Stored Procedure](#view-dan-stored-procedure)
-8. [Latihan: Grain dan Double Counting](#latihan-grain-dan-double-counting)
-9. [Dokumentasi](#dokumentasi)
-10. [Catatan dan Keterbatasan](#catatan-dan-keterbatasan)
-11. [Tim dan Lisensi](#tim-dan-lisensi)
+3. [Prasyarat dan Cara Import Umum](#prasyarat-dan-cara-import-umum)
+4. [Proyek 1: LD-FOA Modul Operasional](#proyek-1-ld-foa-modul-operasional)
+5. [Proyek 2: ERD Toko Buku Lentera](#proyek-2-erd-toko-buku-lentera)
+6. [Catatan dan Keterbatasan](#catatan-dan-keterbatasan)
+7. [Penulis dan Lisensi](#penulis-dan-lisensi)
 
 ---
 
-## Tentang Proyek
+## Daftar Proyek
 
-Repositori ini berisi database **operasional** dari studi kasus LD-FOA, yaitu proses pemenuhan pesanan (order fulfillment) di sebuah gudang logistik. Data mencakup pesanan, log proses di gudang, stok material kemasan, kehadiran karyawan, komplain pelanggan, dan ulasan marketplace.
-
-Tujuan pemakaian dalam pelatihan:
-
-- Memahami **primary key (PK)** dan **foreign key (FK)** pada skema nyata.
-- Membaca dan membuat **ERD** dari skema yang sudah ada.
-- Menentukan **grain** tabel dan menghindari **double counting** saat join.
-- Menghitung KPI operasional lewat **view** SQL.
-
-Data pelanggan sudah di-*masking* (tabel `dim_customer_masked`), sehingga tidak memuat identitas asli.
+| No | Proyek | Database | Isi | Dokumen |
+|---|---|---|---|---|
+| 1 | LD-FOA Modul Operasional (Kelompok 4) | `db_ldfoa_operasional` | 17 tabel, 28 FK, 12 view, 2 prosedur | [PDF](01_ld-foa_operasional/docs/Dokumentasi_Modul_Operasional.pdf) |
+| 2 | Studi Kasus Hari 5: ERD Toko Buku Lentera (individu) | `db_toko_buku_lentera` | 5 tabel, 4 FK, data contoh | [PDF](02_toko-buku-lentera/docs/Dokumentasi_Toko_Buku_Lentera.pdf) |
 
 ---
 
 ## Struktur Repositori
 
-> Susunan di bawah adalah saran. Sesuaikan dengan isi repositori Anda.
-
 ```text
 .
 ├── README.md
-├── sql/
-│   └── Kel_4_db_ldfoa_operasional_xampp.sql      # skrip database operasional
-└── docs/
-    ├── ERD_Operasional_Landscape.svg             # diagram ERD (SVG, lanskap)
-    └── Dokumentasi_Modul_Operasional.pdf         # dokumentasi lengkap
+├── 01_ld-foa_operasional/
+│   ├── sql/Kel_4_db_ldfoa_operasional_xampp.sql
+│   └── docs/
+│       ├── ERD_Operasional_Landscape.svg
+│       └── Dokumentasi_Modul_Operasional.pdf
+└── 02_toko-buku-lentera/
+    ├── sql/Toko_Buku_Lentera_ERD.sql
+    ├── erd/
+    │   ├── ERD_Toko_Buku_Lentera.drawio
+    │   └── ERD_Toko_Buku_Lentera.png
+    └── docs/Dokumentasi_Toko_Buku_Lentera.pdf
 ```
 
 ---
 
-## Gambaran Database
+## Prasyarat dan Cara Import Umum
+
+- XAMPP (MySQL/MariaDB) atau server MariaDB/MySQL lain.
+- Opsional: DBeaver atau phpMyAdmin. File `.drawio` dibuka di [app.diagrams.net](https://app.diagrams.net).
+
+**phpMyAdmin:** jalankan `sudo /opt/lampp/lampp start`, buka `http://localhost/phpmyadmin`, tab **Import**, pilih file `.sql`, klik **Go**.
+
+**DBeaver:** buat koneksi MariaDB/MySQL (`localhost`, port `3306`, user `root`, password kosong), buka file `.sql`, lalu jalankan seluruh skrip dengan **Alt+X**.
+
+**Terminal:**
+
+```bash
+/opt/lampp/bin/mysql -u root < path/ke/file.sql
+```
+
+Kedua skrip membuat database-nya sendiri dan aman dijalankan ulang (memakai `DROP TABLE IF EXISTS`).
+
+Jika MySQL XAMPP gagal start karena port 3306 dipakai MySQL bawaan Ubuntu:
+
+```bash
+sudo systemctl stop mysql
+sudo systemctl disable mysql
+sudo /opt/lampp/lampp restart
+```
+
+---
+
+## Proyek 1: LD-FOA Modul Operasional
+
+**Logistics Delivery & Fulfillment Optimization Analytics (LD-FOA)**: database operasional gudang dan pemenuhan pesanan untuk latihan analisis data, pemodelan basis data, dan ERD. Data pelanggan sudah di-*masking* (`dim_customer_masked`).
 
 | Komponen | Jumlah |
 |---|---|
-| Nama database | `db_ldfoa_operasional` |
 | Tabel | 17 (8 dimensi, 7 transaksi, 2 fakta) |
-| Primary key | 17 (satu per tabel) |
+| Primary key | 17 |
 | Foreign key | 28 |
 | View analitik | 12 |
 | Stored procedure | 2 |
+
+Skrip: [`01_ld-foa_operasional/sql/Kel_4_db_ldfoa_operasional_xampp.sql`](01_ld-foa_operasional/sql/Kel_4_db_ldfoa_operasional_xampp.sql)
 
 ### Daftar Tabel
 
@@ -89,98 +113,29 @@ Data pelanggan sudah di-*masking* (tabel `dim_customer_masked`), sehingga tidak 
 | `fact_order_fulfillment` | Fakta | Kinerja pemenuhan per pesanan | 33 |
 | `fact_workforce_throughput_daily` | Fakta | Throughput SDM per tanggal, shift, subdivisi | 9 |
 
-> `hr_attendance_log` kosong karena skrip tidak memiliki data seed untuk tabel itu.
+`hr_attendance_log` kosong karena skrip tidak memiliki data seed untuk tabel itu.
 
-### Alur Data Utama
+### Diagram ERD
 
-```text
-orders ──1:1──> order_fulfillment_lifecycle
-   │
-   ├──1:1──> fact_order_fulfillment
-   ├──1:N──> cs_complaint_tickets
-   └──1:N──> marketplace_store_reviews
-```
+![ERD Operasional](01_ld-foa_operasional/docs/ERD_Operasional_Landscape.svg)
 
----
+PK = primary key, *FK* = foreign key (miring). Hijau = dimensi, biru = transaksi, oranye = fakta. Garis dengan dua batang di kedua ujung adalah relasi 1:1. `order_fulfillment_lifecycle` punya tiga FK ke `dim_employee` (picker, QC, packer), yaitu tiga peran dari tabel yang sama.
 
-## Diagram ERD
-
-![ERD Operasional](docs/ERD_Operasional_Landscape.svg)
-
-- **PK** = primary key, *FK* = foreign key (miring).
-- Hijau = dimensi, biru = transaksi, oranye = fakta.
-- Garis dengan dua batang di kedua ujung adalah relasi **1:1**.
-- `order_fulfillment_lifecycle` punya tiga FK ke `dim_employee` (picker, QC, packer). Ketiganya peran berbeda dari tabel yang sama.
-
----
-
-## Cara Instalasi
-
-### Prasyarat
-
-- XAMPP (Apache dan MySQL/MariaDB) atau server MariaDB/MySQL lain.
-- Opsional: DBeaver atau phpMyAdmin.
-
-### Opsi 1: phpMyAdmin
-
-1. Jalankan MySQL di XAMPP: `sudo /opt/lampp/lampp start`
-2. Buka `http://localhost/phpmyadmin`, lalu tab **Import**.
-3. Pilih `sql/Kel_4_db_ldfoa_operasional_xampp.sql`, klik **Go**.
-
-### Opsi 2: DBeaver
-
-1. Buat koneksi **MariaDB/MySQL**: host `localhost`, port `3306`, user `root`, password kosong (bawaan XAMPP).
-2. Buka file `.sql` lewat **File → Open File**.
-3. Jalankan seluruh skrip dengan **Alt+X** (Execute SQL Script).
-4. Klik kanan koneksi, pilih **Refresh**.
-
-### Opsi 3: Terminal
-
-```bash
-/opt/lampp/bin/mysql -u root < sql/Kel_4_db_ldfoa_operasional_xampp.sql
-```
-
-Skrip membuat database `db_ldfoa_operasional` secara otomatis dan aman dijalankan ulang (memakai `DROP TABLE IF EXISTS`).
-
-### Jika MySQL XAMPP gagal start
-
-Biasanya port 3306 dipakai MySQL bawaan Ubuntu:
-
-```bash
-sudo systemctl stop mysql
-sudo systemctl disable mysql
-sudo /opt/lampp/lampp restart
-```
-
----
-
-## Verifikasi Setelah Import
+### Verifikasi setelah import
 
 ```sql
 USE db_ldfoa_operasional;
-
--- Harus menampilkan 17 tabel (ditambah view jika memakai SHOW FULL TABLES)
 SHOW TABLES;
 
--- Cek jumlah baris beberapa tabel utama
-SELECT 'orders' AS tabel, COUNT(*) AS jumlah FROM orders
-UNION ALL SELECT 'order_fulfillment_lifecycle', COUNT(*) FROM order_fulfillment_lifecycle
-UNION ALL SELECT 'fact_order_fulfillment', COUNT(*) FROM fact_order_fulfillment;
-
--- Cek foreign key yang terdaftar (harus 28)
 SELECT COUNT(*) AS jumlah_fk
 FROM information_schema.TABLE_CONSTRAINTS
 WHERE CONSTRAINT_SCHEMA = 'db_ldfoa_operasional'
-  AND CONSTRAINT_TYPE = 'FOREIGN KEY';
+  AND CONSTRAINT_TYPE = 'FOREIGN KEY';   -- harus 28
 ```
 
-Untuk melihat ERD di DBeaver: klik kanan folder **Tables**, pilih **View Diagram**.
+### View dan stored procedure
 
----
-
-## View dan Stored Procedure
-
-Deskripsi disusun dari nama objek. Lihat definisi lengkap di dalam file SQL.
+Deskripsi disusun dari nama objek. Baca definisinya di file SQL sebelum dipakai sebagai acuan analisis.
 
 | Objek | Fungsi |
 |---|---|
@@ -199,72 +154,109 @@ Deskripsi disusun dari nama objek. Lihat definisi lengkap di dalam file SQL.
 | `sp_check_safety_stock_alerts()` | Peringatan stok pengaman material kemasan |
 | `sp_get_daily_fulfillment_summary(p_date)` | Ringkasan pemenuhan pada tanggal tertentu |
 
-Contoh pemakaian:
-
-```sql
-SELECT * FROM vw_kpi01_sla_breach_rate;
-CALL sp_check_safety_stock_alerts();
-```
-
----
-
-## Latihan: Grain dan Double Counting
-
-Sebelum membuat query, tentukan **grain** (1 row = ...) setiap tabel.
+### Latihan: grain dan double counting
 
 | Tabel | Grain |
 |---|---|
 | `orders` | 1 baris = 1 pesanan |
 | `order_fulfillment_lifecycle` | 1 baris = log proses 1 pesanan (1:1 dengan `orders`) |
-| `fact_order_fulfillment` | 1 baris = 1 pesanan (PK sekaligus FK ke `orders`) |
-| `cs_complaint_tickets` | 1 baris = 1 tiket komplain (satu pesanan bisa punya beberapa) |
-| `marketplace_store_reviews` | 1 baris = 1 ulasan |
-
-Perbedaan `COUNT` biasa dengan `COUNT(DISTINCT)`:
+| `fact_order_fulfillment` | 1 baris = 1 pesanan |
+| `cs_complaint_tickets` | 1 baris = 1 tiket komplain (kolom `order_id_ref` tidak UNIQUE) |
 
 ```sql
-SELECT COUNT(*)                  AS jumlah_baris,
+SELECT COUNT(*) AS jumlah_baris,
        COUNT(DISTINCT order_id_ref) AS jumlah_pesanan_unik
 FROM cs_complaint_tickets;
 ```
 
-Aturan praktis: bila join ke tabel yang grain-nya lebih rinci (banyak baris per pesanan), agregasi dulu ke `order_id` sebelum di-join, atau hitung dengan `COUNT(DISTINCT ...)`. Kalau tidak, nilai seperti `SUM` akan menggelembung.
+Bila join ke tabel yang grain-nya lebih rinci, agregasi dulu ke `order_id` sebelum di-join, atau pakai `COUNT(DISTINCT ...)`.
 
 ---
 
-## Dokumentasi
+## Proyek 2: ERD Toko Buku Lentera
 
-| Dokumen | Isi |
+Studi kasus individu Hari 5: merancang struktur data relasional untuk toko buku yang mencatat penjualan di toko langsung dan online. Rancangan dibatasi pada pelanggan, kategori buku, katalog buku, transaksi, dan rincian buku per transaksi. Stok, pembayaran terperinci, pengiriman, promosi, dan retur tidak termasuk.
+
+Skrip: [`02_toko-buku-lentera/sql/Toko_Buku_Lentera_ERD.sql`](02_toko-buku-lentera/sql/Toko_Buku_Lentera_ERD.sql)
+
+### Diagram ERD
+
+![ERD Toko Buku Lentera](02_toko-buku-lentera/erd/ERD_Toko_Buku_Lentera.png)
+
+File draw.io yang bisa diedit: [`ERD_Toko_Buku_Lentera.drawio`](02_toko-buku-lentera/erd/ERD_Toko_Buku_Lentera.drawio). Notasi crow's foot.
+
+### Tabel, key, dan grain
+
+| Tabel | PK | FK | Grain (1 baris = ...) |
+|---|---|---|---|
+| `kategori` | `kode_kategori` | - | 1 kategori buku |
+| `buku` | `kode_buku` | `kode_kategori` | 1 jenis buku (judul) di katalog |
+| `pelanggan` | `kode_pelanggan` | - | 1 pelanggan terdaftar |
+| `transaksi` | `nomor_pesanan` | `kode_pelanggan` | 1 transaksi penjualan atas nama 1 pelanggan |
+| `detail_transaksi` | (`nomor_pesanan`, `kode_buku`) | `nomor_pesanan`, `kode_buku` | 1 jenis buku dalam 1 transaksi |
+
+### Relasi
+
+| Relasi | Kardinalitas |
 |---|---|
-| [`docs/Dokumentasi_Modul_Operasional.pdf`](docs/Dokumentasi_Modul_Operasional.pdf) | Perubahan dari SQL asli, daftar tabel, ERD, alasan setiap PK dan FK, view, dan cara memakai |
-| [`docs/ERD_Operasional_Landscape.svg`](docs/ERD_Operasional_Landscape.svg) | Diagram ERD vektor, bisa diperbesar tanpa pecah |
+| kategori ke buku | 1 : N |
+| pelanggan ke transaksi | 1 : N |
+| transaksi ke detail_transaksi | 1 : N |
+| buku ke detail_transaksi | 1 : N |
+| transaksi dan buku | M : N, dipecah lewat `detail_transaksi` |
 
-Untuk mengubah SVG ke PDF:
+### Keputusan desain utama
 
-```bash
-sudo apt install librsvg2-bin
-rsvg-convert -f pdf -o ERD_Operasional.pdf docs/ERD_Operasional_Landscape.svg
+- `detail_transaksi` memakai PK gabungan sehingga buku yang sama dalam satu transaksi hanya satu baris (3 eksemplar = `jumlah` 3).
+- `harga_jual` disimpan per baris detail agar harga saat transaksi tetap tertelusur setelah `harga_katalog` berubah.
+- Total transaksi tidak disimpan. Dihitung dari `jumlah * harga_jual`.
+- Semua FK memakai `ON DELETE RESTRICT`.
+- Daftar lengkap 12 asumsi dan alasannya ada di komentar file SQL dan di [dokumentasi PDF](02_toko-buku-lentera/docs/Dokumentasi_Toko_Buku_Lentera.pdf).
+
+### Data contoh dan query uji
+
+4 kategori, 8 buku, 5 pelanggan, 7 transaksi, 13 baris detail. Nama dan kontak pelanggan adalah rekaan. Contoh query nilai penjualan (hanya transaksi berstatus `Selesai`, asumsi yang perlu dikonfirmasi):
+
+```sql
+USE db_toko_buku_lentera;
+
+SELECT SUM(d.jumlah * d.harga_jual) AS nilai_penjualan
+FROM transaksi t
+JOIN detail_transaksi d ON d.nomor_pesanan = t.nomor_pesanan
+WHERE t.status_pesanan = 'Selesai'
+  AND t.tanggal_waktu >= '2026-10-01' AND t.tanggal_waktu < '2026-10-09';
+-- Hasil pada data contoh: 996000
 ```
+
+Tiga query lain (buku terlaris, kategori tertinggi, riwayat pelanggan) ada di bagian akhir file SQL dan di PDF.
+
+### Uji constraint
+
+| Coba | Hasil yang diharapkan |
+|---|---|
+| Menambah baris kedua untuk buku yang sama di transaksi yang sama | Ditolak oleh PK gabungan |
+| Menghapus pelanggan yang sudah punya transaksi | Ditolak oleh FK (`RESTRICT`) |
+| Mengisi `jumlah` dengan 0 | Ditolak oleh `CHECK` (MariaDB 10.2+ atau MySQL 8.0.16+) |
 
 ---
 
 ## Catatan dan Keterbatasan
 
-- Deskripsi view dan stored procedure disusun dari nama dan komentarnya. Baca query aslinya sebelum dipakai sebagai acuan analisis.
-- Relasi bersifat 1:N kecuali yang disebut 1:1. Kolom FK yang tidak berstatus `UNIQUE` secara teknis mengizinkan banyak baris per induk.
-- Tabel BRD (dokumen kebutuhan bisnis) sengaja dipisah dan tidak termasuk dalam modul ini.
-- Skrip dirancang untuk XAMPP (MariaDB 10.4) dan memakai `DELIMITER` pada bagian stored procedure. Jika klien SQL Anda tidak mengenali `DELIMITER`, import lewat phpMyAdmin atau terminal.
+- Skrip SQL kedua proyek sudah diperiksa sintaksnya dan strukturnya, tetapi uji akhir terjadi saat import di XAMPP/MariaDB.
+- Deskripsi view dan stored procedure di Proyek 1 disusun dari nama dan komentarnya, bukan dari pembacaan seluruh query.
+- Judul dan penulis buku di Proyek 2 berasal dari karya penulis Indonesia, tetapi disusun tanpa akses ke database katalog. Harga hanya angka contoh. Periksa kebenarannya sebelum dipakai di luar latihan.
+- Tabel BRD dari database LD-FOA asli tidak disertakan dalam repositori ini.
 
 ---
 
-## Tim dan Lisensi
+## Penulis dan Lisensi
 
-**Kelompok 4**
+**Penulis:** Ibnu Nugraha Nusaputra (Proyek 2 dan penyusun repositori)
+
+**Proyek 1 (Kelompok 4):**
 
 | Nama | Peran |
 |---|---|
 | _isi nama anggota_ | _isi peran_ |
 
 **Lisensi:** _pilih lisensi, misalnya MIT, atau hapus bagian ini_
-
-Dibuat sebagai bahan pelatihan data analyst.
